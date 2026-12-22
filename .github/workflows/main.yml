@@ -1,0 +1,16 @@
+name: Build IPA
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p Payload/Remote.app
+          xcrun -sdk iphoneos swiftc -target arm64-apple-ios15.0 -parse-as-library App.swift -o Payload/Remote.app/Remote
+          cp Info.plist Payload/Remote.app/
+          zip -r PCRemote-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PCRemote-unsigned
+          path: PCRemote-unsigned.ipa
